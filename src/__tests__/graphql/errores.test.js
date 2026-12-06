@@ -1,3 +1,4 @@
+import { ServerParseError } from '@apollo/client'
 import { errorDesdeGraphql } from '../../graphql/errores'
 
 // Los errores de Apollo (CombinedGraphQLErrors, ServerError) se prueban con respuestas de MSW en DetalleDestino.test.jsx.
@@ -15,5 +16,18 @@ describe('errorDesdeGraphql', () => {
     test('cualquier otro error queda como desconocido', () => {
         expect(errorDesdeGraphql(new Error('Algo raro'))).toMatchObject({ tipo: 'desconocido', message: 'Algo raro' })
         expect(errorDesdeGraphql(undefined)).toMatchObject({ tipo: 'desconocido', message: 'Ocurrió un error inesperado.' })
+    })
+})
+
+describe('errorDesdeGraphql: respuestas del servidor que no se pueden leer', () => {
+    test('una respuesta GraphQL que no es JSON se informa como formato inválido', () => {
+        const error = new ServerParseError(new SyntaxError('Unexpected token <'), {
+            response: new Response('<html>', { status: 200 }),
+            bodyText: '<html>',
+        })
+        expect(errorDesdeGraphql(error)).toMatchObject({
+            tipo: 'formatoInvalido',
+            message: 'La respuesta del servidor no es un JSON válido.',
+        })
     })
 })

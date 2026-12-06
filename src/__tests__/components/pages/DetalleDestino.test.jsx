@@ -155,3 +155,29 @@ describe('Errores de la API GraphQL en DetalleDestino', () => {
         expect(await screen.findByText('Por ahora no hay vuelos programados hacia este destino.')).toBeInTheDocument()
     })
 })
+
+describe('Página DetalleDestino: hoteles', () => {
+    test('elegir un hotel lo agrega al plan y actualiza el resumen', async () => {
+        await abrirDestino()
+        await userEvent.click(within(screen.getByRole('group', { name: 'Tipo de opción de viaje' })).getByRole('button', { name: 'Hoteles' }))
+        await screen.findByText('3 hoteles · ordenados por precio')
+        const intiRaymi = screen.getAllByRole('article')[1]
+
+        await userEvent.click(within(intiRaymi).getByRole('button', { name: 'Elegir este hotel' }))
+
+        expect(within(intiRaymi).getByRole('button', { name: '✓ Elegido · Quitar' })).toHaveAttribute('aria-pressed', 'true')
+        expect(screen.getByText(/Tu viaje a Cusco:/).parentElement).toHaveTextContent('vuelo — · hotel ✓')
+        expect(JSON.parse(localStorage.getItem('plan-viaje')).hotel.id).toBe('h-cus-1')
+    })
+
+    test('"Mostrar solo opciones con disponibilidad" oculta los hoteles sin habitaciones', async () => {
+        await abrirDestino()
+        await userEvent.click(within(screen.getByRole('group', { name: 'Tipo de opción de viaje' })).getByRole('button', { name: 'Hoteles' }))
+        await screen.findByText('3 hoteles · ordenados por precio')
+
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Mostrar solo opciones con disponibilidad' }))
+
+        expect(screen.getByText('2 hoteles · ordenados por precio')).toBeInTheDocument()
+        expect(titulosTarjetas()).toEqual(['Casona San Blas', 'Hotel Inti Raymi'])
+    })
+})

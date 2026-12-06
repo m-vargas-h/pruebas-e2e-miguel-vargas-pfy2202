@@ -42,3 +42,20 @@ describe('cliente de la API REST', () => {
         await expect(promesa).rejects.toHaveProperty('name', 'AbortError')
     })
 })
+
+describe('cliente de la API REST: casos límite', () => {
+    afterEach(() => jest.restoreAllMocks())
+
+    test('si se agota el tiempo de espera se informa como tiempoAgotado', async () => {
+        jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new DOMException('Tiempo agotado', 'TimeoutError'))
+        await expect(pedirSinCancelar('/destinos')).rejects.toMatchObject({
+            tipo: 'tiempoAgotado',
+            message: 'La respuesta superó los 5 segundos de espera.',
+        })
+    })
+
+    test('un error HTTP con cuerpo que no es JSON igual se traduce según su estado', async () => {
+        server.use(http.get('/api/destinos', () => new HttpResponse('Bad Gateway', { status: 502 })))
+        await expect(pedirSinCancelar('/destinos')).rejects.toMatchObject({ tipo: 'servidor', status: 502 })
+    })
+})

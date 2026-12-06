@@ -79,7 +79,9 @@
       "src/**/*.{js,jsx}",
       "!src/main.jsx",
       "!src/setupTests.js",
-      "!src/mocks/**",
+      "!src/mocks/datos/**",
+      "!src/mocks/browser.js",
+      "!src/mocks/server.js",
       "!src/test-utils/**",
       "!src/__tests__/**"
     ],
